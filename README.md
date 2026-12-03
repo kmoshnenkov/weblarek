@@ -8,6 +8,8 @@ https://github.com/kmoshnenkov/weblarek
 - src/ — исходные файлы проекта
 - src/components/ — папка с JS компонентами
 - src/components/base/ — папка с базовым кодом
+- src/components/models/ — папка с моделями данных
+- src/components/views/ — папка с представлениями
 
 Важные файлы:
 - index.html — HTML-файл главной страницы
@@ -141,7 +143,7 @@ Presenter - презентер содержит основную логику п
 `getSelected(): IProduct | null` - получение товара для подробного отображения.  
 
 
-#### Класс Basket
+#### Класс Cart
 Корзина товаров для оформления покупки. Заполняется товарами из каталога.
 
 Конструктор класса не принимает параметров.
@@ -192,3 +194,202 @@ Presenter - презентер содержит основную логику п
 Методы класса:  
 `get(): ProductResponse` - получает данные о товарах с сервера  
 `post(request: OrderRequest): OrderResponse` - передает данные заказа на сервер
+
+
+### Слой представления
+
+#### Класс Header
+Представление шапки страницы.  
+
+Конструктор: 
+`constructor(container: HTMLElement, events: IEvents)` - принимает DOM-элемент контейнера и объект брокера событий.  
+
+Поля класса:  
+`counterElement: HTMLElement` - DOM-элемент счетчика товаров в корзине.  
+`basketButton: HTMLButtonElement` - DOM-элемент кнопки открытия корзины.  
+`events: IEvents` - Брокер событий.  
+
+Методы класса:  
+`set counter(value: number)` - сеттер счетчика товаров.  
+
+
+#### Класс Gallery
+Представление галереи товаров.  
+
+Конструктор:  
+`constructor(container: HTMLElement, events: IEvents)` - принимает DOM-элемент контейнера и объект брокера событий.  
+
+Поля класса:  
+`catalogElement: HTMLElement` - DOM-элемент каталога товаров.  
+`events: IEvents` - Брокер событий.  
+  
+Методы класса:  
+`set catalog(items: HTMLElement[])` - сеттер каталога товаров.  
+
+
+#### Класс Basket
+Представление корзины товаров.  
+
+Конструктор:  
+`constructor(container: HTMLElement, events: IEvents)` - принимает DOM-элемент контейнера и объект брокера событий.  
+
+Поля класса:  
+`listElement: HTMLElement` - DOM-элемент списка товаров корзины.  
+`priceElement: HTMLElement` - DOM-элемент общей стоимости товаров.  
+`buttonElement: HTMLButtonElement` - DOM-элемент кнопки оформления покупки.  
+`events: IEvents` - Брокер событий.  
+  
+Методы класса:  
+`set list(items: HTMLElement[])` - сеттер списка товаров в корзине.  
+`set price(value: number)` - сеттер стоимости корзины.  
+`set buttonText(value: string)` - сеттер текста кнопки оформления покупки.  
+`set buttonActive(enabled: boolean)` - сеттер активации кнопки оформления покупки.  
+  
+  
+#### Класс Modal
+Представление представления модального окна.  
+
+Конструктор:  
+`constructor(container: HTMLElement)` - принимает DOM-элемент контейнера.  
+
+Поля класса:  
+`contentElement: HTMLElement` - DOM-элемент содержимого модального окна.  
+`closeButtonElement: HTMLButtonElement` - DOM-элемент кнопки закрытия модального окна.  
+  
+Методы класса:  
+`set content(element: HTMLElement)` - сеттер содержимого модального окна.  
+`show()` - открытие модального окна.  
+`hide()` - закрытие модального окна.  
+  
+  
+#### Класс Card
+Базовое представление карточки товара. Содержит общую информацию по всем карточкам.  
+  
+Конструктор:  
+`constructor(container: HTMLElement)` - принимает DOM-элемент контейнера.  
+  
+Поля класса:  
+`titleElement: HTMLElement` - DOM-элемент наименования товара.  
+`priceElement: HTMLElement` - DOM-элемент стоимости товара.  
+  
+Методы класса:  
+`set title(value: string)` - сеттер наименования товара.  
+`set price(value: number)` - сеттер стоимости товара.  
+  
+  
+#### Класс CardCatalog
+Представление карточки товара для каталога. Используется в галерее товаров.  
+  
+Конструктор:  
+`constructor(container: HTMLElement, actions?: ICardActions)` - принимает DOM-элемент контейнера и обработчики событий.  
+  
+Поля класса:  
+`categoryElement: HTMLElement` - DOM-элемент категории товара.  
+`imageElement: HTMLImageElement` - DOM-элемент изображения товара.  
+  
+Методы класса:  
+`set category(value: string)` - сеттер категории товара.  
+`set image(value: string)` - сеттер изображения товара.  
+  
+  
+#### Класс CardPreview
+Представление карточки товара для просмотра. Используется при выборе товара для покупки.  
+  
+Конструктор:  
+`constructor(container: HTMLElement, actions?: ICardActions)` - принимает DOM-элемент контейнера и обработчики событий.  
+  
+Поля класса:  
+`textElement: HTMLElement` - DOM-элемент текстового описания товара.  
+`categoryElement: HTMLElement` - DOM-элемент категории товара.  
+`imageElement: HTMLImageElement` - DOM-элемент изображения товара.  
+`buttonElement: HTMLButtonElement` - DOM-элемент кнопки покупки.  
+  
+Методы класса:  
+`set category(value: string)` - сеттер категории товара.  
+`set image(value: string)` - сеттер изображения товара.  
+`set description(value: string)` - сеттер тектового описания товара.  
+`set buttonText(value: string)` - сеттер текста кнопки.  
+`set buttonActive(enabled: boolean)` - сеттер активации кнопки.  
+  
+  
+#### Класс CardBasket
+Представление карточки товара для корзины. Используется в корзине для оформления покупки.  
+  
+Конструктор:  
+`constructor(container: HTMLElement, actions?: ICardActions)` - принимает DOM-элемент контейнера и обработчики событий.  
+  
+Поля класса:  
+`indexElement: HTMLElement` - DOM-элемент порядкового номера товара в корзине.  
+`buttonElement: HTMLButtonElement` - DOM-элемент кнопки удаления товара из корзины.  
+  
+Методы класса:  
+`set index(value: number)` - сеттер порядкого номера товара.  
+  
+  
+#### Класс Form
+Базовое представление формы. Содержит основную функциональность.  
+  
+Конструктор:  
+`constructor(container: HTMLFormElement, actions: IFormActions)` - принимает DOM-элемент контейнера и обработчики событий.  
+  
+Поля класса:  
+`submitElement: HTMLButtonElement` - DOM-элемент кнопки подтверждения формы.  
+`errorsElement: HTMLElement` - DOM-элемент для вывода ошибок заполнения формы.  
+  
+Методы класса:  
+`set submitText(value: string)` - сеттер текста кнопки подтверждения.  
+`set errorsText(value: string)` - сеттер текста ошибок валидации.  
+`set submitActive(enabled: boolean)` - сеттер активации кнопки подтверждения.  
+  
+  
+#### Класс FormOrder
+Представление формы оформления заказа.  
+  
+Конструктор:  
+`constructor(container: HTMLFormElement, events: IEvents)` - принимает DOM-элемент контейнера и брокер событий.  
+  
+Поля класса:  
+`paymentCardElement: HTMLButtonElement` - DOM-элемент кнопки вида оплаты онлайн.  
+`paymentCashElement: HTMLButtonElement` - DOM-элемент кнопки вида оплаты при получении.  
+`addressElement: HTMLInputElement` - DOM-элемент поля ввода адреса доставки.  
+`events: IEvents` - Брокер событий.  
+  
+Методы класса:  
+`get payment(): TPayment` - геттер вида оплаты.  
+`set payment(value: TPayment)` - сеттер вида оплаты.  
+`get address(): string` - геттер адреса доставки.  
+`set address(value: string)` - сеттер адреса доставки.  
+  
+  
+#### Класс FormContacts
+Представление формы ввода контактной информации.  
+  
+Конструктор:  
+`constructor(container: HTMLFormElement, events: IEvents)` - принимает DOM-элемент контейнера и брокер событий.  
+  
+Поля класса:  
+`emailInput: HTMLInputElement` - DOM-элемент ввода электронной почты.  
+`phoneInput: HTMLInputElement` - DOM-элемент ввода номера телефона.  
+`events: IEvents` - Брокер событий.  
+  
+Методы класса:  
+`get email(): string` - геттер электронной почты.  
+`set email(value: string)` - сеттер электронной почты.  
+`get phone(): string` - геттер номера телефона.  
+`set phone(value: string)` - сеттер номера телефона.  
+  
+  
+### Слой презентера
+
+Реализация презентера находится в главном файле main.ts.  
+  
+Обрабатываемые события:   
+`catalog:changed` - событие на изменение каталога.  
+`catalog:selected` - событие на выбор товара в каталоге.  
+`basket:open` - событие на открытие корзины.  
+`basket:changed` - событие на изменение в корзине.  
+`order:open` - событие на открытие формы оформления заказа.  
+`order:changed` - событие на изменения в форме оформления заказа.  
+`contacts:open` - событие на открытие формы контактов покупателя.  
+`contacts:changed` - событие на изменения в форме контактов покупателя.  
+`contacts:submit` - событие на подтверждение введенных данных и оформления заказа.  

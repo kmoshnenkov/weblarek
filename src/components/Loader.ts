@@ -2,7 +2,6 @@ import { OrderRequest, OrderResponse, ProductResponse } from "../types";
 import { IApi } from "../types";
 
 
-
 export class Loader {
     private _api: IApi;
 

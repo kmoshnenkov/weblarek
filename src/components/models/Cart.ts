@@ -1,10 +1,17 @@
 import { IProduct } from "../../types";
+import { IEvents } from "../base/Events";
 
-export class Basket {
-    private _products: IProduct[];
+export class Cart {
+    protected _products: IProduct[];
+    protected _events: IEvents;
 
-    constructor() {
+    constructor(events: IEvents) {
         this._products = [];
+        this._events = events;
+    }
+
+    private _basketChanged() {
+        this._events.emit('basket:changed');
     }
 
     getItems(): IProduct[] {
@@ -13,14 +20,16 @@ export class Basket {
 
     append(item: IProduct) {
         this._products.push(item);
+        this._basketChanged();
     }
 
     remove(item: IProduct) {
         const index: number = this._products.indexOf(item);
-
         if (index !== -1) {
             this._products.splice(index, 1);
         }
+
+        this._basketChanged();
     }
 
     contains(item: IProduct): boolean {
@@ -29,6 +38,7 @@ export class Basket {
 
     clear() {
         this._products.length = 0;
+        this._basketChanged();
     }
 
     getTotalCost(): number {

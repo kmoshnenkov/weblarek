@@ -1,7 +1,10 @@
+import { categoryMap } from "../utils/constants";
+
 export type ApiPostMethods = 'POST' | 'PUT' | 'DELETE';
 export type TPayment = 'CARD' | 'CASH' | '';
 
 export type TErrors = Partial<Record<keyof IBuyer, string>>;
+export type TCategoryKey = keyof typeof categoryMap;
 
 type ProductSuccessResponse = {
     total: number;
@@ -18,7 +21,7 @@ type OrderErrorResponse = {
 }
 
 export type ProductResponse = ProductSuccessResponse;
-export type OrderResponse = OrderSuccessResponse | OrderErrorResponse;
+export type OrderResponse   = OrderSuccessResponse | OrderErrorResponse;
 
 export interface OrderRequest extends IBuyer {
     total: number;
@@ -44,4 +47,12 @@ export interface IBuyer {
     email: string;
     phone: string;
     address: string;
+}
+
+export interface ICardActions {
+    onClick?(): void;
+}
+
+export interface IFormActions {
+	onSubmit?(): void
 }

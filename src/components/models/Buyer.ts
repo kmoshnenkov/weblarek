@@ -1,20 +1,23 @@
-import { IBuyer, TPayment, TErrors } from "../../types";
+import { IBuyer, TErrors } from "../../types";
+import { IEvents } from "../base/Events";
 
 
 export class Buyer {
-    private _info: IBuyer;
+    protected _info: IBuyer;
+    protected _events: IEvents;
 
-    constructor() {
-        this._info = {
-            payment: '',
-            email: '',
-            phone: '',
-            address: ''
-        }
+    constructor(events: IEvents) {
+        this._info = { payment: '', email: '', phone: '', address: '' };
+        this._events = events;
+    }
+
+    private _buyerChanged() {
+        this._events.emit('buyer:changed');
     }
 
     setInfo(buyer: Partial<IBuyer>) {
         this._info = { ...this._info, ...buyer };
+        this._buyerChanged();
     }
 
     getInfo(): IBuyer {
@@ -22,18 +25,14 @@ export class Buyer {
     }
 
     clear() {
-        this._info = {
-            payment: '',
-            email: '',
-            phone: '',
-            address: ''
-        }
+        this._info = { payment: '', email: '', phone: '', address: '' };
+        this._buyerChanged();
     }
 
     validate(): TErrors {
         const result: TErrors = {}
         if (!this._info.payment) {
-            Object.assign(result, { payment: 'Выберите вил оплаты' })
+            Object.assign(result, { payment: 'Выберите вид оплаты' })
         }
         if (this._info.email.length === 0) {
             Object.assign(result, { email: 'Укажите электронный адрес' })

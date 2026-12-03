@@ -1,130 +1,330 @@
 import './scss/styles.scss';
 
 import { Products } from './components/models/Products';
-import { Basket } from './components/models/Basket';
+import { Cart } from './components/models/Cart';
 import { Buyer } from './components/models/Buyer';
-import { apiProducts } from './utils/data';
-import { IBuyer } from './types';
+import { OrderRequest } from './types';
 
 import { Loader } from './components/Loader';
 import { Api } from './components/base/Api';
 import { API_URL } from './utils/constants';
+import { Header } from './components/views/Header';
+import { cloneTemplate, ensureElement } from './utils/utils';
+import { EventEmitter } from './components/base/Events';
+import { CardCatalog } from './components/views/cards/CardCatalog';
+import { CardPreview } from './components/views/cards/CardPreview';
+import { Modal } from './components/views/Modal';
+import { Gallery } from './components/views/Gallery';
+import { Basket } from './components/views/Basket';
+import { CardBasket } from './components/views/cards/CardBasket';
+import { FormOrder } from './components/views/forms/FormOrder';
+import { FormContacts } from './components/views/forms/FormContacts';
 
 
-// ТЕСТИРОВАНИЕ МОДЕЛИ КАТАЛОГА ТОВАРОВ
-console.log('\n\nТЕСТИРОВАНИЕ МОДЕЛИ КАТАЛОГА ТОВАРОВ:');
-console.log('===============================================================================');
+// API и Брокер событий
+// ============================================================================
 
-// сохранение списка товаров в каталог
-const productsModel = new Products();
-productsModel.setItems(apiProducts.items);
+const api       = new Loader(new Api(API_URL));
+const events    = new EventEmitter();
 
-// получение списка товаров из каталога
-console.log('Массив товаров из каталога: ', productsModel.getItems())
+// СЛОЙ МОДЕЛИ ДАННЫХ
+// ============================================================================
 
-// поиск товара из каталога по id
-const firstUUID = apiProducts.items[1].id;
-console.log('Поиск товара', firstUUID, 'в каталоге:', productsModel.getItem(firstUUID) ?? 'не найден');
+const products  = new Products(events);
+const cart      = new Cart(events);
+const buyer     = new Buyer(events);
 
-const otherUUID = crypto.randomUUID();
-console.log('Поиск товара', otherUUID, 'в каталоге:', productsModel.getItem(otherUUID) ?? 'не найден');
+// СЛОЙ ПРЕДСТАВЛЕНИЯ
+// ============================================================================
 
-// сохранение (выбор) товара для подробного отображения
-const selectedProduct = apiProducts.items[1];
-productsModel.setSelected(selectedProduct);
-console.log('Выбор товара', selectedProduct, 'для подробного отображения');
+const elementWrapper	= ensureElement<HTMLElement>('.page__wrapper');
+const elementModal      = ensureElement<HTMLElement>('#modal-container')
+const elementBasket	    = cloneTemplate<HTMLElement>('#basket');
+const elementOrder      = cloneTemplate<HTMLFormElement>('#order');
+const elementContacts   = cloneTemplate<HTMLFormElement>('#contacts');
 
-// получение выбранного товара для подробного отображения
-console.log('Выбранный товар:', productsModel.getSelected() ?? 'не выбран');
+const header    = new Header(elementWrapper, events);
+const gallery   = new Gallery(elementWrapper, events);
+const basket    = new Basket(elementBasket, events);
+const modal     = new Modal(elementModal);
+
+const formOrder 	= new FormOrder(elementOrder, events);
+const formContacts 	= new FormContacts(elementContacts, events);
+
+// СЛОЙ ПРЕЗЕНТЕРА
+// ============================================================================
 
 
-// ТЕСТИРОВАНИЕ МОДЕЛИ КОРЗИНЫ ТОВАРОВ
-console.log('\n\nТЕСТИРОВАНИЕ МОДЕЛИ КОРЗИНЫ ТОВАРОВ:');
-console.log('===============================================================================');
-const basketModel = new Basket()
+/**
+ * Обработчик изменения каталога товаров
+ */
+function onCatalogChanged() {
 
-// получение списка товаров корзины
-console.log('Массив товаров из корзины: ', {...basketModel.getItems()});
+	// Получить список карточек в галерее
+    const galleryList = products.getItems()
+        .map(
+            (item) => {
+				// Копировать шаблон карточки для каталога
+                const cardContent = cloneTemplate<HTMLElement>('#card-catalog');
+				
+				// Определить действия с товаром из карточки
+                const cardActions = { onClick: () => products.setSelected(item) };
+                
+				// Создать карточку для каталога
+                const card = new CardCatalog(cardContent, cardActions);
 
-// добавление в корзину
-basketModel.append(apiProducts.items[0]);
-basketModel.append(apiProducts.items[1]);
-basketModel.append(apiProducts.items[2]);
+				// Отрендерить карточку
+                return card.render(item)
+            }
+        );
 
-// получение списка товаров корзины
-console.log('Массив товаров из корзины после добавления: ', {...basketModel.getItems()});
+	// Перенести список в каталог
+    gallery.catalog = galleryList;
 
-// проверка наличия товара в корзине
-console.log('Товар', apiProducts.items[1].title, 'находится в корзине:', basketModel.contains(apiProducts.items[1]) ? 'Да' : 'Нет');
-console.log('Товар', apiProducts.items[3].title, 'находится в корзине:', basketModel.contains(apiProducts.items[3]) ? 'Да' : 'Нет');
-
-// удаление товара из корзины
-basketModel.remove(apiProducts.items[1]);   // существующий в корзине товар
-basketModel.remove(apiProducts.items[3]);   // несуществующий в корзине товар
-
-// получение списка товаров корзины
-console.log('Массив товаров из корзины после удаления: ', {...basketModel.getItems()});
-
-// общая стоимость и количество товаров корзины
-console.log('Общая стоимость всех товаров корзины: ', basketModel.getTotalCost());
-console.log('Общее количество всех товаров корзины: ', basketModel.getTotalCount());
-
-// ТЕСТИРОВАНИЕ МОДЕЛИ ПОКУПАТЕЛЯ
-console.log('\n\nТЕСТИРОВАНИЕ МОДЕЛИ ПОКУПАТЕЛЯ:');
-console.log('===============================================================================');
-const buyerModel = new Buyer();
-
-console.log('Валидация (до сохранения данных):', buyerModel.validate());
-
-const userInfo: IBuyer = {
-    address: 'Msk Lenina 45',
-    email: 'lenina45@yandex.ru',
-    phone: '+79995556677',
-    payment: 'CARD'
 }
 
-console.log('Сохранение данных:', userInfo);
-buyerModel.setInfo(userInfo);
 
-console.log('Получение данных:', buyerModel.getInfo());
-console.log('Валидация (после сохранения данных):', buyerModel.validate());
+/**
+ * Обработчик выбора товара для просмотра
+ */
+function onCardSelected() {
 
-console.log('Очистка данных.');
-buyerModel.clear();
-console.log('Валидация (после очистки данных):', buyerModel.validate());
+	// Получить выбранный товар
+    const product = products.getSelected();
 
-console.log('Сохранение адреса:', userInfo.address);
-buyerModel.setInfo({address: userInfo.address});
-console.log('Валидация (после сохранения address):', buyerModel.validate());
+    if (!product) return;
 
-console.log('Сохранение электронной почты:', userInfo.email);
-buyerModel.setInfo({email: userInfo.email});
-console.log('Валидация (после сохранения email):', buyerModel.validate());
+    // Копировать шаблон карточки для просмотра товара
+    const cardContent = cloneTemplate<HTMLElement>('#card-preview');
 
-console.log('Сохранение номера телефона:', userInfo.phone);
-buyerModel.setInfo({phone: userInfo.phone});
-console.log('Валидация (после сохранения phone):', buyerModel.validate());
+    // Проверить если товар находится в корзине
+    const isCardInBasket  = cart.contains(product);
+    // Проверить если товар является бесценным
+    const isCardNonPriced = product.price === null;
 
-console.log('Сохранение вида оплаты:', userInfo.payment);
-buyerModel.setInfo({payment: userInfo.payment});
-console.log('Валидация (после сохранения payment):', buyerModel.validate());
+    // Определить действия с товаром из карточки
+    const cardActions = {
+        onClick: () => {
+			// Либо удалить, либо добавить товар
+            isCardInBasket 
+				? cart.remove(product) 
+				: cart.append(product);
+				
+			// Закрыть модальное окно
+            modal.hide();
+        }
+    }
+
+    // Создать карточку для просмотра товара
+    const card = new CardPreview(cardContent, cardActions);
+ 
+	// Прописать название кнопки
+    const TEXT_BASKET_APPEND = 'В корзину';
+    const TEXT_BASKET_REMOVE = 'Удалить из корзины';
+    const TEXT_BASKET_NPRICE = 'Недоступно';
+    
+    card.buttonText = isCardNonPriced ? TEXT_BASKET_NPRICE 
+                    : isCardInBasket ? TEXT_BASKET_REMOVE 
+                    : TEXT_BASKET_APPEND;
+
+	// Сделать кнопку неактивной в случае бесценного товара
+    card.buttonActive = !isCardNonPriced;
+
+	// Отрендерить карточку в модальное окно
+    modal.content = card.render(product);
+	
+	// Показать модальное окно
+    modal.show();
+
+}
 
 
-// ТЕСТИРОВАНИЕ МОДЕЛИ ЗАГРУЗЧИКА
-console.log('\n\nТЕСТИРОВАНИЕ МОДЕЛИ ЗАГРУЗЧИКА:');
-console.log('===============================================================================');
-const api = new Api(API_URL);
-const loader = new Loader(api);
+/**
+ * Обработчик открытия корзины
+ */
+function onBasketOpen() {
+	
+	// Отрендерить корзину в модальное окно
+    modal.content = basket.render();
+	
+	// Показать модальное окно
+    modal.show();
 
-// получение данных с сервера методом get
-console.log('Получение данных с сервера методом get');
-loader.get()
-    .then((response) => {
-        // сохранение списка товаров в каталог
-        productsModel.setItems(response.items)
-        console.log('Каталог товаров с сервера: ', productsModel.getItems());
+}
+
+
+/**
+ * Обработчик изменения корзины
+ */
+function onBasketChanged() {
+
+	// Обновить счетчик товаров в корзине
+    header.counter = cart.getItems().length;
+
+	// Получить список товаров в корзине
+    const basketList = cart.getItems().map(
+        (item, index) => {
+			// Копировать шаблон карточки для корзины
+            const cardContent = cloneTemplate<HTMLElement>('#card-basket');
+			
+			// Определить действия с товаром из карточки
+            const cardActions = { onClick: () => cart.remove(item) };
+
+			// Создать карточку для корзины
+            const card = new CardBasket(cardContent, cardActions);
+
+			// Отрендерить карточку
+            return card.render({...item, index: index + 1});
+        });
+
+	// Получить суммарную цену товаров в корзине
+    const basketPrice = cart.getTotalCost();
+
+	// Отрендерить корзину
+    basket.render({ list: basketList, price: basketPrice });
+
+	// Сделать кнопку неактивной в случае пустой корзины
+    basket.buttonActive = (basketList.length !== 0);
+
+}
+
+
+/**
+ * Обработчик открытия формы заказа
+ */
+function onOrderOpen() {
+
+	// Отрендерить форму заказа в модальное окно
+    modal.content = formOrder.render();
+	
+	// Показать модальное окно
+    modal.show();
+
+}
+
+
+/**
+ * Обработчик изменений в форме заказа
+ */
+function onOrderChanged() {
+	
+	// Перенести из формы в данные покупателя
+    buyer.setInfo({
+        payment: formOrder.payment,
+        address: formOrder.address
+    });
+
+	// Произвести валидацию данных покупателя
+    const buyerErrors = buyer.validate();
+	
+	// Выделить только вид платежа и адрес
+    const orderErrors = [
+        buyerErrors.payment, 
+        buyerErrors.address
+    ].filter(i => i);
+
+	// Сделать кнопку неактивной в случае наличия ошибок
+    formOrder.submitActive  = orderErrors.every(i => !i);
+	
+	// Вывести ошибки в форму заказа
+    formOrder.errorsText    = orderErrors.join('; ');
+
+}
+
+
+/**
+ * Обработчик открытия формы контактов покупателя
+ */
+function onContactsOpen() {
+	
+	// Отрендерить форму контактов в модальное окно
+    modal.content = formContacts.render();
+	
+	// Показать модальное окно
+    modal.show();
+
+}
+
+
+/**
+ * Обработчик изменений в форме контактов покупателя
+ */
+function onContactsChanged() {
+	
+	// Перенести из формы в данные покупателя
+    buyer.setInfo({
+        email: formContacts.email,
+        phone: formContacts.phone
+    });
+
+	// Произвести валидацию данных покупателя
+    const buyerErrors = buyer.validate();
+	
+	// Выделить только электронную почту и номер телефона
+    const contactsErrors = [
+        buyerErrors.email,
+        buyerErrors.phone
+    ].filter(i => i);
+
+	// Сделать кнопку неактивной в случае наличия ошибок
+    formContacts.submitActive  = contactsErrors.every(i => !i);
+	
+	// Вывести ошибки в форму контактов
+    formContacts.errorsText    = contactsErrors.join('; ');
+
+}
+
+/**
+ * Обработчик на оправку данных покупателя и корзины
+ */
+function onContactsSubmit() {
+
+    // Составить запрос из данных покупателя и корзины
+    const request: OrderRequest = {    
+        ...buyer.getInfo(),
+        total: cart.getTotalCost(),    
+        items: cart.getItems().map(i => i.id)
+    }
+
+    // Отправить запрос на сервер методом POST
+    api.post(request)
+        .then(response => {
+			// Обработка успешной отправки данных
+            console.log(response);
+        })
+        .catch(error => {
+			// Обработка ошибки
+            throw Error('Ошибка отправки данных заказа на сервер: ', error)
+        })
+
+    // Очистить данные корзины и покупателя
+    cart.clear();    
+    buyer.clear();
+
+    // Закрыть модальное окно
+    modal.hide();
+
+}
+
+// Подписаться на события
+events.on('catalog:changed', onCatalogChanged);
+events.on('catalog:selected', onCardSelected);
+events.on('basket:open', onBasketOpen);
+events.on('basket:changed', onBasketChanged);
+events.on('order:open', onOrderOpen);
+events.on('order:changed', onOrderChanged);
+events.on('contacts:open', onContactsOpen);
+events.on('contacts:changed', onContactsChanged);
+events.on('contacts:submit', onContactsSubmit);
+
+
+// Загрузить данные с сервера
+api.get()
+    .then(response => {
+		// Обработка успешного получения данных
+        products.setItems(response.items);
     })
-    .catch((error) => {
-        // получение списка товаров из каталога
-        console.error('Ошибка при получении товаров с сервера: ', error);
-    })
+    .catch(error => {
+		// Обработка ошибки
+        throw Error('Ошибка при получении товаров c сервера: ', error)
+    });
