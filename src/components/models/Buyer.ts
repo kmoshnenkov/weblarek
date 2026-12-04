@@ -11,13 +11,13 @@ export class Buyer {
         this._events = events;
     }
 
-    private _buyerChanged() {
-        this._events.emit('buyer:changed');
+    private _buyerChange() {
+        this._events.emit('buyer:change');
     }
 
     setInfo(buyer: Partial<IBuyer>) {
         this._info = { ...this._info, ...buyer };
-        this._buyerChanged();
+        this._buyerChange();
     }
 
     getInfo(): IBuyer {
@@ -26,7 +26,7 @@ export class Buyer {
 
     clear() {
         this._info = { payment: '', email: '', phone: '', address: '' };
-        this._buyerChanged();
+        this._buyerChange();
     }
 
     validate(): TErrors {

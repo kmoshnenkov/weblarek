@@ -5,7 +5,7 @@ import { Card } from "./Card";
 
 
 // Тип данных для карточки товара каталога
-type TCardCatalog = Pick<IProduct, 'image' | 'category'>;
+type TCardCatalog = Pick<IProduct, 'category'> & { image: {src: string, alt: string} };
 
 /**
  * Класс карточки товара для каталога
@@ -49,8 +49,8 @@ export class CardCatalog extends Card<TCardCatalog> {
     /**
      * Сеттер изображения товара
      */
-    set image(value: string) {
-        this.setImage(this.imageElement, value, this.title);
+    set image(value: { src: string, alt: string }) {
+        this.setImage(this.imageElement, value.src, value.alt);
     }
 
 }

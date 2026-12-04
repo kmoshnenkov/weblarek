@@ -1,6 +1,7 @@
 import { TCategoryKey, ICardActions, IProduct } from "../../../types";
 import { categoryMap } from "../../../utils/constants";
 import { ensureElement } from "../../../utils/utils";
+import { IEvents } from "../../base/Events";
 import { Card } from "./Card";
 
 
@@ -17,13 +18,15 @@ export class CardPreview extends Card<TCardPreview> {
     protected categoryElement: HTMLElement;
     protected imageElement: HTMLImageElement;    
     protected buttonElement: HTMLButtonElement;
+
+    protected events: IEvents;
     
     /**
      * Конструктор класса
      * @param container - DOM-контейнер карточки
      * @param actions - обработчики событий
      */
-    constructor(container: HTMLElement, actions?: ICardActions) {
+    constructor(container: HTMLElement, events: IEvents) {
         super(container);
 
         this.textElement        = ensureElement<HTMLElement>('.card__text', this.container);
@@ -31,9 +34,14 @@ export class CardPreview extends Card<TCardPreview> {
         this.imageElement       = ensureElement<HTMLImageElement>('.card__image', this.container);        
         this.buttonElement      = ensureElement<HTMLButtonElement>('.card__button', this.container);
 
-        if (actions?.onClick) {
-            this.buttonElement.addEventListener('click', actions.onClick);
-        }
+        this.events = events;
+        
+        this.buttonElement.addEventListener('click', () => this._previewChanged());
+        
+    }
+
+    private _previewChanged() {
+        this.events.emit('preview:change');
     }
 
     /**
@@ -53,9 +61,10 @@ export class CardPreview extends Card<TCardPreview> {
     /**
      * Сеттер изображения товара
      */
-    set image(value: string) {
-        this.setImage(this.imageElement, value, this.title);
-    }  
+    set image(value: { src: string, alt: string }) {
+        this.setImage(this.imageElement, value.src, value.alt);
+    }
+ 
 
     /**
      * Сеттер описания товара

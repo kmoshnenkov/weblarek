@@ -34,9 +34,9 @@ export class FormOrder extends Form<TOrder> {
 		
 		this.events = events;
 
-		this.paymentCardElement.addEventListener('click', () => this.payment = 'CARD');
-		this.paymentCashElement.addEventListener('click', () => this.payment = 'CASH');
-		this.addressElement.addEventListener('input', () => this._orderChanged());
+		this.paymentCardElement.addEventListener('click', () => this._orderChange({payment: 'CARD'}));
+		this.paymentCashElement.addEventListener('click', () => this._orderChange({payment: 'CASH'}));
+		this.addressElement.addEventListener('input', () => this._orderChange({address: this.addressElement.value}));
 		
 	}
 
@@ -50,33 +50,16 @@ export class FormOrder extends Form<TOrder> {
 	/**
 	 * Метод генерации события на изменение формы
 	 */
-	private _orderChanged() {
-		this.events.emit('order:changed');
+	private _orderChange(value: object) {
+		this.events.emit('order:change', value);
 	}
 
-	/**
-	 * Геттер вида оплаты
-	 */
-	get payment(): TPayment {
-		return this.paymentCardElement.classList.contains('button_alt-active') ? 'CARD'
-			 : this.paymentCashElement.classList.contains('button_alt-active') ? 'CASH'
-			 : '';
-	}
-	
 	/**
 	 * Сеттер вида оплаты
 	 */	
 	set payment(value: TPayment) {	
 		this.paymentCardElement.classList.toggle('button_alt-active', value === 'CARD');
 		this.paymentCashElement.classList.toggle('button_alt-active', value === 'CASH');
-		this._orderChanged();
-	}
-
-	/**
-	 * Геттер адреса доставки
-	 */
-	get address(): string {
-		return this.addressElement.value;
 	}
 
 	/**
@@ -84,7 +67,6 @@ export class FormOrder extends Form<TOrder> {
 	 */	
 	set address(value: string) {
 		this.addressElement.value = value;
-		this._orderChanged();
 	}
 	
 }

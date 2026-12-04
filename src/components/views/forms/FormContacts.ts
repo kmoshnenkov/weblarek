@@ -32,8 +32,8 @@ export class FormContacts extends Form<TContacts> {
 		
 		this.events = events;
 
-		this.emailInput.addEventListener('input', () => this._contactsChanged());
-		this.phoneInput.addEventListener('input', () => this._contactsChanged());
+		this.emailInput.addEventListener('input', () => this._contactsChange({email: this.emailInput.value}));
+		this.phoneInput.addEventListener('input', () => this._contactsChange({phone: this.phoneInput.value}));
 	}
 
 	/**
@@ -46,15 +46,8 @@ export class FormContacts extends Form<TContacts> {
 	/**
 	 * Метод генерации события на изменение формы
 	 */
-	private _contactsChanged() {
-		this.events.emit('contacts:changed');
-	}
-
-	/**
-	 * Геттер электронной почты
-	 */
-	get email(): string {
-		return this.emailInput.value;
+	private _contactsChange(value: object) {
+		this.events.emit('contacts:change', value);
 	}
 
 	/**
@@ -63,13 +56,6 @@ export class FormContacts extends Form<TContacts> {
 	set email(value: string) {
 		this.emailInput.value = value;
 	}	
-	
-	/**
-	 * Геттер номера телефона
-	 */	
-	get phone(): string {
-		return this.phoneInput.value;
-	}
 
 	/**
 	 * Сеттер электронной почты

@@ -355,9 +355,7 @@ Presenter - презентер содержит основную логику п
 `events: IEvents` - Брокер событий.  
   
 Методы класса:  
-`get payment(): TPayment` - геттер вида оплаты.  
-`set payment(value: TPayment)` - сеттер вида оплаты.  
-`get address(): string` - геттер адреса доставки.  
+`set payment(value: TPayment)` - сеттер вида оплаты.   
 `set address(value: string)` - сеттер адреса доставки.  
   
   
@@ -373,10 +371,28 @@ Presenter - презентер содержит основную логику п
 `events: IEvents` - Брокер событий.  
   
 Методы класса:  
-`get email(): string` - геттер электронной почты.  
 `set email(value: string)` - сеттер электронной почты.  
-`get phone(): string` - геттер номера телефона.  
 `set phone(value: string)` - сеттер номера телефона.  
+  
+  
+#### Класс Success
+Представление окна успешной отправки данных заказа.  
+  
+Конструктор:  
+`constructor(container: HTMLFormElement, events: IEvents)` - принимает DOM-элемент контейнера и брокер событий.  
+  
+Поля класса:  
+`titleElement: HTMLElement` - DOM-элемент заголовка окна.  
+`descriptionElement: HTMLElement` - DOM-элемент сообщения окна.  
+`buttonElement: HTMLButtonElement` - DOM-элемент кнопки окна.  
+
+`events: IEvents` - Брокер событий.  
+  
+Методы класса:  
+`set title(value: string)` - сеттер заголовка окна.  
+`set description(value: string)` - сеттер сообщения окна.  
+`set buttonText(value: string)` - сеттер текста кнопки.  
+`set buttonActive(enabled: boolean)` - сеттер активации кнопки.  
   
   
 ### Слой презентера
@@ -384,12 +400,16 @@ Presenter - презентер содержит основную логику п
 Реализация презентера находится в главном файле main.ts.  
   
 Обрабатываемые события:   
-`catalog:changed` - событие на изменение каталога.  
-`catalog:selected` - событие на выбор товара в каталоге.  
+`catalog:change` - событие на изменение каталога.  
+`card:select` - событие на выбор товара в каталоге.  
 `basket:open` - событие на открытие корзины.  
-`basket:changed` - событие на изменение в корзине.  
+`basket:change` - событие на изменение в корзине.  
+`basket:remove` - событие на удаление товара из корзины.  
 `order:open` - событие на открытие формы оформления заказа.  
-`order:changed` - событие на изменения в форме оформления заказа.  
+`order:change` - событие на изменения в форме оформления заказа.  
 `contacts:open` - событие на открытие формы контактов покупателя.  
-`contacts:changed` - событие на изменения в форме контактов покупателя.  
+`contacts:change` - событие на изменения в форме контактов покупателя.  
 `contacts:submit` - событие на подтверждение введенных данных и оформления заказа.  
+`preview:change` - событие на изменения в окне просмотра товара.  
+`buyer:change` - событие на изменения в модели данных покупателя.  
+`success:close` - событие на закрытие окна успешной отправки.  

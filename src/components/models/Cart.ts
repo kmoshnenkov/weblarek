@@ -10,8 +10,8 @@ export class Cart {
         this._events = events;
     }
 
-    private _basketChanged() {
-        this._events.emit('basket:changed');
+    private _basketChange() {
+        this._events.emit('basket:change');
     }
 
     getItems(): IProduct[] {
@@ -20,7 +20,7 @@ export class Cart {
 
     append(item: IProduct) {
         this._products.push(item);
-        this._basketChanged();
+        this._basketChange();
     }
 
     remove(item: IProduct) {
@@ -29,7 +29,7 @@ export class Cart {
             this._products.splice(index, 1);
         }
 
-        this._basketChanged();
+        this._basketChange();
     }
 
     contains(item: IProduct): boolean {
@@ -38,7 +38,7 @@ export class Cart {
 
     clear() {
         this._products.length = 0;
-        this._basketChanged();
+        this._basketChange();
     }
 
     getTotalCost(): number {

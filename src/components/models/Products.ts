@@ -12,17 +12,13 @@ export class Products {
         this._events = events;
     }
 
-    private _catalogChanged() {
-        this._events.emit('catalog:changed');
-    }
-
-    private _catalogSelected() {
-        this._events.emit('catalog:selected');
+    private _catalogChange() {
+        this._events.emit('catalog:change');
     }
 
     setItems(items: IProduct[]) {
         this._products = items;
-        this._catalogChanged();
+        this._catalogChange();
     }
 
     getItems(): IProduct[] {
@@ -35,7 +31,6 @@ export class Products {
 
     setSelected(product: IProduct) {
         this._selected = product;
-        this._catalogSelected();
     }
 
     getSelected(): IProduct | null {
