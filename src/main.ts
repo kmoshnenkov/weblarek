@@ -3,7 +3,7 @@ import './scss/styles.scss';
 import { Products } from './components/models/Products';
 import { Cart } from './components/models/Cart';
 import { Buyer } from './components/models/Buyer';
-import { IProduct, OrderRequest, OrderResponse, OrderSuccessResponse } from './types';
+import { IProduct, OrderRequest, OrderSuccessResponse } from './types';
 
 import { Loader } from './components/Loader';
 import { Api } from './components/base/Api';
