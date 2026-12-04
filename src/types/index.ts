@@ -11,12 +11,12 @@ type ProductSuccessResponse = {
     items: IProduct[];
 }
 
-type OrderSuccessResponse = {
+export type OrderSuccessResponse = {
     id: string;
     total: number;
 }
 
-type OrderErrorResponse = {
+export type OrderErrorResponse = {
     error: string;
 }
 

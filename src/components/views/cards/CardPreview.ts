@@ -1,4 +1,4 @@
-import { TCategoryKey, ICardActions, IProduct } from "../../../types";
+import { TCategoryKey, IProduct } from "../../../types";
 import { categoryMap } from "../../../utils/constants";
 import { ensureElement } from "../../../utils/utils";
 import { IEvents } from "../../base/Events";

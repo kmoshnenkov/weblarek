@@ -38,6 +38,7 @@ export class Basket extends Component<IBasket> {
         this.events = events;
 
         this.buttonElement.addEventListener('click', () => this._orderOpen());
+        this.buttonElement.disabled = true;
     }
 
 	/**

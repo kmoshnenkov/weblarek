@@ -3,7 +3,7 @@ import './scss/styles.scss';
 import { Products } from './components/models/Products';
 import { Cart } from './components/models/Cart';
 import { Buyer } from './components/models/Buyer';
-import { IProduct, OrderRequest } from './types';
+import { IProduct, OrderRequest, OrderResponse, OrderSuccessResponse } from './types';
 
 import { Loader } from './components/Loader';
 import { Api } from './components/base/Api';
@@ -307,10 +307,10 @@ function onContactsSubmit() {
 
     // Отправить запрос на сервер методом POST
     api.post(request)
-        .then(() => {
+        .then(response => {
 			// Обработка успешной отправки данных
             modal.content = success.render({
-                description: `Списано ${cart.getTotalCost()} синапсов`
+                description: `Списано ${(response as OrderSuccessResponse).total} синапсов`
             });
             modal.show();
 
@@ -321,7 +321,6 @@ function onContactsSubmit() {
         .catch(error => {
 			// Обработка ошибки
             console.log('Ошибка отправки данных заказа на сервер: ', error);
-            modal.hide();
         });
 }
 
